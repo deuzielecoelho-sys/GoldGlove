@@ -21,370 +21,348 @@ class GoldGloveAPITester:
         self.booking_id = None
         self.first_class_id = None
         
-    def log_test(self, test_name: str, success: bool, message: str, details: Any = None):
-        """Log test results"""
-        result = {
-            "test": test_name,
-            "success": success,
-            "message": message,
-            "details": details
-        }
-        self.test_results.append(result)
-        status = "✅ PASS" if success else "❌ FAIL"
-        print(f"{status} {test_name}: {message}")
-        if details and not success:
-            print(f"   Details: {details}")
-    
-    def test_user_registration(self):
-        """Test 1: Register a student user"""
-        print("\n=== Test 1: User Registration ===")
+    def log(self, message, status="INFO"):
+        timestamp = datetime.now().strftime("%H:%M:%S")
+        print(f"[{timestamp}] {status}: {message}")
         
-        url = f"{BACKEND_URL}/auth/register"
-        payload = {
-            "nome": "João Silva",
-            "email": "joao@test.com", 
-            "password": "senha123"
-        }
+    def test_health_check(self):
+        """Test if the API is running"""
+        try:
+            response = requests.get(f"{self.base_url}/health", timeout=10)
+            if response.status_code == 200:
+                self.log("✅ Health check passed - API is running")
+                return True
+            else:
+                self.log(f"❌ Health check failed - Status: {response.status_code}", "ERROR")
+                return False
+        except Exception as e:
+            self.log(f"❌ Health check failed - Error: {str(e)}", "ERROR")
+            return False
+    
+    def test_admin_login(self):
+        """Test 1: Admin login with admin@goldglove.com / admin123"""
+        self.log("Testing admin login...")
         
         try:
-            response = requests.post(url, json=payload)
+            payload = {
+                "email": "admin@goldglove.com",
+                "password": "admin123"
+            }
+            
+            response = requests.post(f"{self.base_url}/auth/login", json=payload, timeout=10)
             
             if response.status_code == 200:
                 data = response.json()
                 if "token" in data and "user" in data:
-                    self.token = data["token"]
-                    self.user_data = data["user"]
-                    self.log_test("User Registration", True, 
-                                f"User registered successfully. Token received. User ID: {data['user']['id']}")
+                    self.admin_token = data["token"]
+                    user_role = data["user"].get("role", "")
+                    if user_role == "admin":
+                        self.log("✅ Admin login successful - Token received and role verified")
+                        return True
+                    else:
+                        self.log(f"❌ Admin login failed - Wrong role: {user_role}", "ERROR")
+                        return False
                 else:
-                    self.log_test("User Registration", False, 
-                                "Response missing token or user data", data)
+                    self.log("❌ Admin login failed - Missing token or user data", "ERROR")
+                    return False
             else:
-                # User might already exist, try to continue with login
-                if response.status_code == 400 and "já registado" in response.text:
-                    self.log_test("User Registration", True, 
-                                "User already exists (expected), will proceed with login")
-                else:
-                    self.log_test("User Registration", False, 
-                                f"HTTP {response.status_code}", response.text)
-                    
+                self.log(f"❌ Admin login failed - Status: {response.status_code}, Response: {response.text}", "ERROR")
+                return False
+                
         except Exception as e:
-            self.log_test("User Registration", False, f"Request failed: {str(e)}")
+            self.log(f"❌ Admin login failed - Error: {str(e)}", "ERROR")
+            return False
     
-    def test_user_login(self):
-        """Test 2: User login"""
-        print("\n=== Test 2: User Login ===")
+    def test_admin_register_student(self):
+        """Test 2: Admin registers student Pedro Aluno"""
+        self.log("Testing admin student registration...")
         
-        url = f"{BACKEND_URL}/auth/login"
-        payload = {
-            "email": "joao@test.com",
-            "password": "senha123"
-        }
+        if not self.admin_token:
+            self.log("❌ Cannot test student registration - No admin token", "ERROR")
+            return False
+            
+        try:
+            headers = {"Authorization": f"Bearer {self.admin_token}"}
+            payload = {
+                "nome": "Pedro Aluno",
+                "email": "pedro@test.com",
+                "password": "senha123"
+            }
+            
+            response = requests.post(f"{self.base_url}/admin/register-student", 
+                                   json=payload, headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if "user" in data and data["user"].get("nome") == "Pedro Aluno":
+                    self.student_id = data["user"]["id"]
+                    self.log("✅ Student registration successful - Pedro Aluno created")
+                    return True
+                else:
+                    self.log("❌ Student registration failed - Invalid response data", "ERROR")
+                    return False
+            else:
+                self.log(f"❌ Student registration failed - Status: {response.status_code}, Response: {response.text}", "ERROR")
+                return False
+                
+        except Exception as e:
+            self.log(f"❌ Student registration failed - Error: {str(e)}", "ERROR")
+            return False
+    
+    def test_student_login(self):
+        """Test 3: Student login with pedro@test.com / senha123"""
+        self.log("Testing student login...")
         
         try:
-            response = requests.post(url, json=payload)
+            payload = {
+                "email": "pedro@test.com",
+                "password": "senha123"
+            }
+            
+            response = requests.post(f"{self.base_url}/auth/login", json=payload, timeout=10)
             
             if response.status_code == 200:
                 data = response.json()
                 if "token" in data and "user" in data:
-                    self.token = data["token"]
-                    self.user_data = data["user"]
-                    self.log_test("User Login", True, 
-                                f"Login successful. Token received. User: {data['user']['nome']}")
-                else:
-                    self.log_test("User Login", False, 
-                                "Response missing token or user data", data)
-            else:
-                self.log_test("User Login", False, 
-                            f"HTTP {response.status_code}", response.text)
-                    
-        except Exception as e:
-            self.log_test("User Login", False, f"Request failed: {str(e)}")
-    
-    def test_list_classes(self):
-        """Test 3: List all classes"""
-        print("\n=== Test 3: List Classes ===")
-        
-        if not self.token:
-            self.log_test("List Classes", False, "No authentication token available")
-            return
-            
-        url = f"{BACKEND_URL}/classes"
-        headers = {"Authorization": f"Bearer {self.token}"}
-        
-        try:
-            response = requests.get(url, headers=headers)
-            
-            if response.status_code == 200:
-                data = response.json()
-                
-                # Check if data is grouped by days
-                expected_days = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"]
-                days_found = list(data.keys())
-                
-                if all(day in days_found for day in expected_days):
-                    # Check structure of first class
-                    total_classes = sum(len(classes) for classes in data.values())
-                    
-                    if total_classes > 0:
-                        # Get first class for booking test
-                        for day_classes in data.values():
-                            if day_classes:
-                                first_class = day_classes[0]
-                                self.first_class_id = first_class.get("_id")
-                                
-                                # Verify class structure
-                                required_fields = ["nome", "hora", "limite", "vagas_disponiveis", "reservado"]
-                                if all(field in first_class for field in required_fields):
-                                    self.log_test("List Classes", True, 
-                                                f"Classes retrieved successfully. Total: {total_classes} classes. "
-                                                f"First class: {first_class['nome']} at {first_class['hora']} "
-                                                f"({first_class['vagas_disponiveis']}/{first_class['limite']} available)")
-                                else:
-                                    missing = [f for f in required_fields if f not in first_class]
-                                    self.log_test("List Classes", False, 
-                                                f"Class missing required fields: {missing}", first_class)
-                                break
+                    self.student_token = data["token"]
+                    user_role = data["user"].get("role", "")
+                    user_name = data["user"].get("nome", "")
+                    if user_name == "Pedro Aluno":
+                        self.log("✅ Student login successful - Pedro can login after admin registration")
+                        return True
                     else:
-                        self.log_test("List Classes", False, "No classes found in response")
+                        self.log(f"❌ Student login failed - Wrong user: {user_name}", "ERROR")
+                        return False
                 else:
-                    self.log_test("List Classes", False, 
-                                f"Expected days not found. Got: {days_found}")
+                    self.log("❌ Student login failed - Missing token or user data", "ERROR")
+                    return False
             else:
-                self.log_test("List Classes", False, 
-                            f"HTTP {response.status_code}", response.text)
-                    
+                self.log(f"❌ Student login failed - Status: {response.status_code}, Response: {response.text}", "ERROR")
+                return False
+                
         except Exception as e:
-            self.log_test("List Classes", False, f"Request failed: {str(e)}")
+            self.log(f"❌ Student login failed - Error: {str(e)}", "ERROR")
+            return False
     
-    def test_create_booking(self):
-        """Test 4: Create a booking"""
-        print("\n=== Test 4: Create Booking ===")
-        
-        if not self.token:
-            self.log_test("Create Booking", False, "No authentication token available")
-            return
+    def get_first_class_id(self):
+        """Get the first available class ID for booking"""
+        if not self.student_token:
+            return None
             
-        if not self.first_class_id:
-            self.log_test("Create Booking", False, "No class ID available for booking")
-            return
-            
-        url = f"{BACKEND_URL}/bookings"
-        headers = {"Authorization": f"Bearer {self.token}"}
-        payload = {"class_id": self.first_class_id}
-        
         try:
-            response = requests.post(url, json=payload, headers=headers)
+            headers = {"Authorization": f"Bearer {self.student_token}"}
+            response = requests.get(f"{self.base_url}/classes", headers=headers, timeout=10)
             
             if response.status_code == 200:
                 data = response.json()
-                if "message" in data and "sucesso" in data["message"]:
-                    self.log_test("Create Booking", True, 
-                                f"Booking created successfully. ID: {data.get('id', 'N/A')}")
-                else:
-                    self.log_test("Create Booking", False, 
-                                "Unexpected response format", data)
-            else:
-                # Check if already booked
-                if response.status_code == 400 and "já tem uma reserva" in response.text:
-                    self.log_test("Create Booking", True, 
-                                "Booking already exists (expected behavior)")
-                else:
-                    self.log_test("Create Booking", False, 
-                                f"HTTP {response.status_code}", response.text)
-                    
-        except Exception as e:
-            self.log_test("Create Booking", False, f"Request failed: {str(e)}")
-    
-    def test_verify_booking_status(self):
-        """Test 5: Verify class shows as booked"""
-        print("\n=== Test 5: Verify Booking Status ===")
-        
-        if not self.token:
-            self.log_test("Verify Booking Status", False, "No authentication token available")
-            return
-            
-        url = f"{BACKEND_URL}/classes"
-        headers = {"Authorization": f"Bearer {self.token}"}
-        
-        try:
-            response = requests.get(url, headers=headers)
-            
-            if response.status_code == 200:
-                data = response.json()
+                # Find first class from any day
+                for day, classes in data.items():
+                    if classes and len(classes) > 0:
+                        # Find a class with available spots
+                        for class_item in classes:
+                            if class_item.get("vagas_disponiveis", 0) > 0:
+                                self.first_class_id = class_item["_id"]
+                                self.log(f"Found available class: {class_item['nome']} on {day} at {class_item['hora']}")
+                                return self.first_class_id
                 
-                # Find the booked class
-                booked_class = None
-                for day_classes in data.values():
-                    for class_item in day_classes:
-                        if class_item.get("_id") == self.first_class_id:
-                            booked_class = class_item
-                            break
-                    if booked_class:
-                        break
-                
-                if booked_class:
-                    is_reserved = booked_class.get("reservado", False)
-                    available_spots = booked_class.get("vagas_disponiveis", 0)
-                    
-                    if is_reserved:
-                        self.log_test("Verify Booking Status", True, 
-                                    f"Class correctly marked as reserved. Available spots: {available_spots}")
-                    else:
-                        self.log_test("Verify Booking Status", False, 
-                                    f"Class not marked as reserved. Available spots: {available_spots}")
-                else:
-                    self.log_test("Verify Booking Status", False, 
-                                "Could not find the booked class in response")
-            else:
-                self.log_test("Verify Booking Status", False, 
-                            f"HTTP {response.status_code}", response.text)
-                    
-        except Exception as e:
-            self.log_test("Verify Booking Status", False, f"Request failed: {str(e)}")
-    
-    def test_list_my_bookings(self):
-        """Test 6: List user's bookings"""
-        print("\n=== Test 6: List My Bookings ===")
-        
-        if not self.token:
-            self.log_test("List My Bookings", False, "No authentication token available")
-            return
-            
-        url = f"{BACKEND_URL}/bookings/my"
-        headers = {"Authorization": f"Bearer {self.token}"}
-        
-        try:
-            response = requests.get(url, headers=headers)
-            
-            if response.status_code == 200:
-                data = response.json()
-                
-                if isinstance(data, list):
-                    if len(data) > 0:
-                        booking = data[0]
-                        required_fields = ["class_nome", "class_dia", "class_hora", "user_nome"]
+                # If no available spots, just take the first class
+                for day, classes in data.items():
+                    if classes and len(classes) > 0:
+                        self.first_class_id = classes[0]["_id"]
+                        self.log(f"Using first class (may be full): {classes[0]['nome']} on {day}")
+                        return self.first_class_id
                         
-                        if all(field in booking for field in required_fields):
-                            self.log_test("List My Bookings", True, 
-                                        f"Found {len(data)} booking(s). First: {booking['class_nome']} "
-                                        f"on {booking['class_dia']} at {booking['class_hora']}")
-                        else:
-                            missing = [f for f in required_fields if f not in booking]
-                            self.log_test("List My Bookings", False, 
-                                        f"Booking missing required fields: {missing}", booking)
+            return None
+        except Exception as e:
+            self.log(f"Error getting class ID: {str(e)}", "ERROR")
+            return None
+    
+    def test_student_book_class(self):
+        """Test 4: Student books a class"""
+        self.log("Testing student class booking...")
+        
+        if not self.student_token:
+            self.log("❌ Cannot test booking - No student token", "ERROR")
+            return False
+        
+        # Get first class ID
+        class_id = self.get_first_class_id()
+        if not class_id:
+            self.log("❌ Cannot test booking - No class ID found", "ERROR")
+            return False
+            
+        try:
+            headers = {"Authorization": f"Bearer {self.student_token}"}
+            payload = {"class_id": class_id}
+            
+            response = requests.post(f"{self.base_url}/bookings", 
+                                   json=payload, headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if "id" in data:
+                    self.booking_id = data["id"]
+                    self.log("✅ Class booking successful - Pedro booked a class")
+                    return True
+                else:
+                    self.log("❌ Class booking failed - No booking ID returned", "ERROR")
+                    return False
+            else:
+                self.log(f"❌ Class booking failed - Status: {response.status_code}, Response: {response.text}", "ERROR")
+                return False
+                
+        except Exception as e:
+            self.log(f"❌ Class booking failed - Error: {str(e)}", "ERROR")
+            return False
+    
+    def test_admin_view_bookings(self):
+        """Test 5: Admin views all bookings"""
+        self.log("Testing admin view all bookings...")
+        
+        if not self.admin_token:
+            self.log("❌ Cannot test admin bookings view - No admin token", "ERROR")
+            return False
+            
+        try:
+            headers = {"Authorization": f"Bearer {self.admin_token}"}
+            response = requests.get(f"{self.base_url}/admin/bookings", headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if isinstance(data, list):
+                    # Look for Pedro's booking
+                    pedro_booking = None
+                    for booking in data:
+                        if booking.get("user_nome") == "Pedro Aluno":
+                            pedro_booking = booking
+                            self.booking_id = booking["_id"]  # Update booking ID for deletion test
+                            break
+                    
+                    if pedro_booking:
+                        self.log("✅ Admin can view all bookings - Pedro's booking found")
+                        return True
                     else:
-                        self.log_test("List My Bookings", True, "No bookings found (empty list)")
+                        self.log("❌ Admin bookings view failed - Pedro's booking not found", "ERROR")
+                        return False
                 else:
-                    self.log_test("List My Bookings", False, 
-                                "Response is not a list", data)
+                    self.log("❌ Admin bookings view failed - Invalid response format", "ERROR")
+                    return False
             else:
-                self.log_test("List My Bookings", False, 
-                            f"HTTP {response.status_code}", response.text)
-                    
+                self.log(f"❌ Admin bookings view failed - Status: {response.status_code}, Response: {response.text}", "ERROR")
+                return False
+                
         except Exception as e:
-            self.log_test("List My Bookings", False, f"Request failed: {str(e)}")
+            self.log(f"❌ Admin bookings view failed - Error: {str(e)}", "ERROR")
+            return False
     
-    def test_cancel_booking(self):
-        """Test 7: Cancel booking"""
-        print("\n=== Test 7: Cancel Booking ===")
+    def test_admin_delete_booking(self):
+        """Test 6: Admin deletes booking"""
+        self.log("Testing admin delete booking...")
         
-        if not self.token:
-            self.log_test("Cancel Booking", False, "No authentication token available")
-            return
+        if not self.admin_token:
+            self.log("❌ Cannot test booking deletion - No admin token", "ERROR")
+            return False
             
-        if not self.first_class_id:
-            self.log_test("Cancel Booking", False, "No class ID available for cancellation")
-            return
+        if not self.booking_id:
+            self.log("❌ Cannot test booking deletion - No booking ID", "ERROR")
+            return False
             
-        url = f"{BACKEND_URL}/bookings/{self.first_class_id}"
-        headers = {"Authorization": f"Bearer {self.token}"}
-        
         try:
-            response = requests.delete(url, headers=headers)
+            headers = {"Authorization": f"Bearer {self.admin_token}"}
+            response = requests.delete(f"{self.base_url}/admin/bookings/{self.booking_id}", 
+                                     headers=headers, timeout=10)
             
             if response.status_code == 200:
                 data = response.json()
-                if "message" in data and "cancelada" in data["message"]:
-                    self.log_test("Cancel Booking", True, "Booking cancelled successfully")
+                if "message" in data and "excluída" in data["message"]:
+                    self.log("✅ Admin booking deletion successful - Pedro's booking deleted")
+                    return True
                 else:
-                    self.log_test("Cancel Booking", False, 
-                                "Unexpected response format", data)
+                    self.log("❌ Admin booking deletion failed - Invalid response", "ERROR")
+                    return False
             else:
-                if response.status_code == 404:
-                    self.log_test("Cancel Booking", True, 
-                                "No booking found to cancel (expected if not booked)")
-                else:
-                    self.log_test("Cancel Booking", False, 
-                                f"HTTP {response.status_code}", response.text)
-                    
+                self.log(f"❌ Admin booking deletion failed - Status: {response.status_code}, Response: {response.text}", "ERROR")
+                return False
+                
         except Exception as e:
-            self.log_test("Cancel Booking", False, f"Request failed: {str(e)}")
+            self.log(f"❌ Admin booking deletion failed - Error: {str(e)}", "ERROR")
+            return False
     
-    def test_contact_form(self):
-        """Test 8: Submit contact form"""
-        print("\n=== Test 8: Contact Form ===")
-        
-        url = f"{BACKEND_URL}/contact"
-        payload = {
-            "nome": "Maria",
-            "email": "maria@test.com",
-            "mensagem": "Olá!"
-        }
+    def test_settings_endpoint(self):
+        """Test 7: Check settings endpoint"""
+        self.log("Testing settings endpoint...")
         
         try:
-            response = requests.post(url, json=payload)
+            response = requests.get(f"{self.base_url}/settings", timeout=10)
             
             if response.status_code == 200:
                 data = response.json()
-                if "message" in data and "sucesso" in data["message"]:
-                    self.log_test("Contact Form", True, "Contact form submitted successfully")
+                required_fields = ["gym_name", "address", "whatsapp", "instagram"]
+                
+                if all(field in data for field in required_fields):
+                    gym_name = data.get("gym_name", "")
+                    if "Gold Glove" in gym_name:
+                        self.log("✅ Settings endpoint working - Gym configurations accessible")
+                        return True
+                    else:
+                        self.log(f"❌ Settings endpoint failed - Wrong gym name: {gym_name}", "ERROR")
+                        return False
                 else:
-                    self.log_test("Contact Form", False, 
-                                "Unexpected response format", data)
+                    self.log("❌ Settings endpoint failed - Missing required fields", "ERROR")
+                    return False
             else:
-                self.log_test("Contact Form", False, 
-                            f"HTTP {response.status_code}", response.text)
-                    
+                self.log(f"❌ Settings endpoint failed - Status: {response.status_code}, Response: {response.text}", "ERROR")
+                return False
+                
         except Exception as e:
-            self.log_test("Contact Form", False, f"Request failed: {str(e)}")
+            self.log(f"❌ Settings endpoint failed - Error: {str(e)}", "ERROR")
+            return False
     
     def run_all_tests(self):
         """Run all tests in sequence"""
-        print(f"🚀 Starting Gold Glove Backend API Tests")
-        print(f"Backend URL: {BACKEND_URL}")
-        print("=" * 60)
+        self.log("=== Starting Gold Glove Backend Tests ===")
+        self.log(f"Backend URL: {self.base_url}")
         
-        # Run tests in order
-        self.test_user_registration()
-        self.test_user_login()
-        self.test_list_classes()
-        self.test_create_booking()
-        self.test_verify_booking_status()
-        self.test_list_my_bookings()
-        self.test_cancel_booking()
-        self.test_contact_form()
+        tests = [
+            ("Health Check", self.test_health_check),
+            ("Admin Login", self.test_admin_login),
+            ("Admin Register Student", self.test_admin_register_student),
+            ("Student Login", self.test_student_login),
+            ("Student Book Class", self.test_student_book_class),
+            ("Admin View Bookings", self.test_admin_view_bookings),
+            ("Admin Delete Booking", self.test_admin_delete_booking),
+            ("Settings Endpoint", self.test_settings_endpoint)
+        ]
+        
+        results = {}
+        
+        for test_name, test_func in tests:
+            self.log(f"\n--- Running: {test_name} ---")
+            try:
+                results[test_name] = test_func()
+            except Exception as e:
+                self.log(f"❌ {test_name} crashed - Error: {str(e)}", "ERROR")
+                results[test_name] = False
         
         # Summary
-        print("\n" + "=" * 60)
-        print("📊 TEST SUMMARY")
-        print("=" * 60)
+        self.log("\n=== TEST RESULTS SUMMARY ===")
+        passed = 0
+        total = len(tests)
         
-        passed = sum(1 for result in self.test_results if result["success"])
-        total = len(self.test_results)
+        for test_name, result in results.items():
+            status = "✅ PASS" if result else "❌ FAIL"
+            self.log(f"{status}: {test_name}")
+            if result:
+                passed += 1
         
-        print(f"Total Tests: {total}")
-        print(f"Passed: {passed}")
-        print(f"Failed: {total - passed}")
-        print(f"Success Rate: {(passed/total)*100:.1f}%")
+        self.log(f"\nOverall: {passed}/{total} tests passed")
         
-        print("\nDetailed Results:")
-        for result in self.test_results:
-            status = "✅" if result["success"] else "❌"
-            print(f"{status} {result['test']}: {result['message']}")
-        
-        # Return overall success
-        return passed == total
+        if passed == total:
+            self.log("🎉 ALL TESTS PASSED - Gold Glove backend is working correctly!")
+            return True
+        else:
+            self.log("⚠️  SOME TESTS FAILED - Check errors above")
+            return False
 
 if __name__ == "__main__":
     tester = GoldGloveAPITester()
