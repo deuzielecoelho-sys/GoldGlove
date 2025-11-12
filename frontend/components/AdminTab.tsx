@@ -283,7 +283,7 @@ export default function AdminTab() {
                 activeTab === 'reservas' && styles.activeTabText,
               ]}
             >
-              Reservas ({bookings.length})
+              Reservas
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -293,7 +293,17 @@ export default function AdminTab() {
             <Text
               style={[styles.tabText, activeTab === 'aulas' && styles.activeTabText]}
             >
-              Gerir Aulas ({classes.length})
+              Aulas
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.tab, activeTab === 'config' && styles.activeTabButton]}
+            onPress={() => setActiveTab('config')}
+          >
+            <Text
+              style={[styles.tabText, activeTab === 'config' && styles.activeTabText]}
+            >
+              Config
             </Text>
           </TouchableOpacity>
         </View>
