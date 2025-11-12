@@ -195,4 +195,18 @@ const styles = StyleSheet.create({
     marginTop: 24,
     fontSize: 14,
   },
+  adminButton: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#FFD700',
+    borderRadius: 8,
+    padding: 12,
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  adminButtonText: {
+    color: '#FFD700',
+    fontSize: 14,
+    fontWeight: '600',
+  },
 });
