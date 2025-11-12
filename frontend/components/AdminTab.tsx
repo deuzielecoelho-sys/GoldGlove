@@ -568,9 +568,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 16,
   },
+  tabsScroll: {
+    maxHeight: 60,
+  },
   tabs: {
     flexDirection: 'row',
     gap: 8,
+    paddingHorizontal: 8,
   },
   tab: {
     flex: 1,
