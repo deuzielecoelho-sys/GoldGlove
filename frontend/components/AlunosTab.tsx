@@ -88,10 +88,38 @@ export default function AlunosTab() {
       setNome('');
       setEmail('');
       setPassword('');
+      loadStudents(); // Recarregar lista
     } catch (error: any) {
-      Alert.alert('Erro', error.message);
+      alert('Erro: ' + error.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDeleteStudent = async (studentId: string, studentName: string) => {
+    if (!confirm(`Tem certeza que deseja excluir o aluno ${studentName}?\n\nTodas as reservas deste aluno também serão excluídas.`)) {
+      return;
+    }
+
+    try {
+      const token = await AsyncStorage.getItem('token');
+      const response = await fetch(`${API_URL}/api/admin/students/${studentId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        alert('Erro: ' + (errorData.detail || 'Erro ao excluir aluno'));
+        return;
+      }
+
+      await loadStudents();
+      alert('Aluno excluído com sucesso!');
+    } catch (error: any) {
+      alert('Erro: ' + error.message);
     }
   };
 
