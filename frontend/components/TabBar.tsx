@@ -22,14 +22,9 @@ export default function TabBar({
   onLogout,
 }: TabBarProps) {
   const handleLogout = () => {
-    Alert.alert(
-      'Terminar Sessão',
-      'Tem a certeza que deseja sair?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Sair', onPress: onLogout, style: 'destructive' },
-      ]
-    );
+    if (confirm('Tem a certeza que deseja sair?')) {
+      onLogout();
+    }
   };
 
   const tabs = [
