@@ -58,9 +58,10 @@ export default function AdminTab() {
   useEffect(() => {
     if (activeTab === 'reservas') {
       loadBookings();
-    } else {
+    } else if (activeTab === 'aulas') {
       loadClasses();
     }
+    // config tab loads its own data
   }, [activeTab]);
 
   const loadBookings = async () => {
