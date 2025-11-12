@@ -422,6 +422,70 @@ async def delete_class(class_id: str, current_user: dict = Depends(get_current_u
     
     return {"message": "Aula excluída com sucesso!"}
 
+# Settings Management
+class SettingsUpdate(BaseModel):
+    gym_name: Optional[str] = None
+    address: Optional[str] = None
+    whatsapp: Optional[str] = None
+    instagram: Optional[str] = None
+    primary_color: Optional[str] = None
+    background_color: Optional[str] = None
+    description: Optional[str] = None
+
+@app.get("/api/settings")
+async def get_settings():
+    settings = settings_collection.find_one()
+    if not settings:
+        # Return defaults if not found
+        return {
+            "gym_name": "Gold Glove",
+            "address": "Rua do Ginásio, 123\n1000-000 Lisboa\nPortugal",
+            "whatsapp": "+351912345678",
+            "instagram": "goldglove",
+            "primary_color": "#FFD700",
+            "background_color": "#000000",
+            "description": "Ginásio de Boxe e Kickboxing"
+        }
+    settings["_id"] = str(settings["_id"])
+    return settings
+
+@app.put("/api/admin/settings")
+async def update_settings(settings_data: SettingsUpdate, current_user: dict = Depends(get_current_user)):
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso negado - apenas administradores")
+    
+    # Build update dict
+    update_data = {}
+    if settings_data.gym_name is not None:
+        update_data["gym_name"] = settings_data.gym_name
+    if settings_data.address is not None:
+        update_data["address"] = settings_data.address
+    if settings_data.whatsapp is not None:
+        update_data["whatsapp"] = settings_data.whatsapp
+    if settings_data.instagram is not None:
+        update_data["instagram"] = settings_data.instagram
+    if settings_data.primary_color is not None:
+        update_data["primary_color"] = settings_data.primary_color
+    if settings_data.background_color is not None:
+        update_data["background_color"] = settings_data.background_color
+    if settings_data.description is not None:
+        update_data["description"] = settings_data.description
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="Nenhum dado para atualizar")
+    
+    # Update or insert settings
+    settings = settings_collection.find_one()
+    if settings:
+        settings_collection.update_one(
+            {"_id": settings["_id"]},
+            {"$set": update_data}
+        )
+    else:
+        settings_collection.insert_one(update_data)
+    
+    return {"message": "Configurações atualizadas com sucesso!"}
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8001)
