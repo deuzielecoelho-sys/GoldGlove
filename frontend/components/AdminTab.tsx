@@ -215,10 +215,14 @@ export default function AdminTab() {
                 }
               );
 
-              if (!response.ok) throw new Error('Erro ao excluir reserva');
+              if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.detail || 'Erro ao excluir reserva');
+              }
 
+              // Recarregar lista de reservas
+              await loadBookings();
               Alert.alert('Sucesso', 'Reserva excluída!');
-              loadBookings();
             } catch (error: any) {
               Alert.alert('Erro', error.message);
             }
