@@ -498,6 +498,37 @@ async def update_settings(settings_data: SettingsUpdate, current_user: dict = De
     
     return {"message": "Configurações atualizadas com sucesso!"}
 
+# User Management
+@app.get("/api/admin/students")
+async def get_students(current_user: dict = Depends(get_current_user)):
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso negado - apenas administradores")
+    
+    students = list(users_collection.find({"role": "aluno"}))
+    
+    for student in students:
+        student["_id"] = str(student["_id"])
+        # Remove password from response
+        student.pop("password", None)
+    
+    return students
+
+@app.delete("/api/admin/students/{student_id}")
+async def delete_student(student_id: str, current_user: dict = Depends(get_current_user)):
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso negado - apenas administradores")
+    
+    # Delete all bookings from this student
+    bookings_collection.delete_many({"user_id": student_id})
+    
+    # Delete the student
+    result = users_collection.delete_one({"_id": ObjectId(student_id), "role": "aluno"})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Aluno não encontrado")
+    
+    return {"message": "Aluno excluído com sucesso!"}
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8001)
