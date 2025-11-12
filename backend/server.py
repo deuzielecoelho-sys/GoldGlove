@@ -315,6 +315,18 @@ async def get_all_bookings(current_user: dict = Depends(get_current_user)):
     
     return bookings
 
+@app.delete("/api/admin/bookings/{booking_id}")
+async def delete_booking_by_admin(booking_id: str, current_user: dict = Depends(get_current_user)):
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso negado - apenas administradores")
+    
+    result = bookings_collection.delete_one({"_id": ObjectId(booking_id)})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Reserva não encontrada")
+    
+    return {"message": "Reserva excluída com sucesso!"}
+
 @app.post("/api/contact")
 async def submit_contact(contact: ContactForm):
     contact_doc = {
