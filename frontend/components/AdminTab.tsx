@@ -453,6 +453,7 @@ export default function AdminTab() {
           </View>
         )}
       </ScrollView>
+      )}
 
       <Modal
         visible={modalVisible}
