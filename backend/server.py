@@ -156,8 +156,11 @@ async def startup_event():
 async def health_check():
     return {"status": "ok", "app": "Gold Glove"}
 
-@app.post("/api/auth/register")
-async def register(user: UserRegister):
+@app.post("/api/admin/register-student")
+async def register_student(user: UserRegister, current_user: dict = Depends(get_current_user)):
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso negado - apenas administradores")
+    
     # Check if user exists
     if users_collection.find_one({"email": user.email}):
         raise HTTPException(status_code=400, detail="Email já registado")
@@ -172,11 +175,8 @@ async def register(user: UserRegister):
     }
     result = users_collection.insert_one(user_doc)
     
-    # Create token
-    token = create_access_token({"sub": str(result.inserted_id)})
-    
     return {
-        "token": token,
+        "message": "Aluno cadastrado com sucesso!",
         "user": {
             "id": str(result.inserted_id),
             "nome": user.nome,
