@@ -4,16 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 
 export default function RootLayout() {
-  useEffect(() => {
-    checkAuth();
-  }, []);
-
-  const checkAuth = async () => {
-    const token = await AsyncStorage.getItem('token');
-    if (token) {
-      router.replace('/home');
-    }
-  };
+  // Não fazer auto-login - usuário precisa fazer login sempre
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
