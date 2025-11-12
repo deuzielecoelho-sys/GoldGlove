@@ -63,7 +63,7 @@ export default function AdminTab() {
     } else if (activeTab === 'aulas') {
       loadClasses();
     }
-    // config tab loads its own data
+    // dashboard, alunos e config tabs load their own data
   }, [activeTab]);
 
   const loadBookings = async () => {
