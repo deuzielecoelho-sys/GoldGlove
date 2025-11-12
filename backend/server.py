@@ -33,6 +33,7 @@ users_collection = db["users"]
 classes_collection = db["classes"]
 bookings_collection = db["bookings"]
 contacts_collection = db["contacts"]
+settings_collection = db["settings"]
 
 # Security
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
