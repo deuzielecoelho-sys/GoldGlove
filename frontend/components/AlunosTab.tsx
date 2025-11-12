@@ -216,6 +216,36 @@ export default function AlunosTab() {
             </Text>
           </View>
         </View>
+
+        <View style={styles.studentsSection}>
+          <View style={styles.studentsSectionHeader}>
+            <Ionicons name="people-outline" size={24} color="#FFD700" />
+            <Text style={styles.studentsSectionTitle}>
+              Alunos Cadastrados ({students.length})
+            </Text>
+          </View>
+
+          {loadingStudents ? (
+            <ActivityIndicator size="large" color="#FFD700" style={{ marginTop: 24 }} />
+          ) : students.length === 0 ? (
+            <Text style={styles.noStudentsText}>Nenhum aluno cadastrado ainda</Text>
+          ) : (
+            students.map((student) => (
+              <View key={student._id} style={styles.studentCard}>
+                <View style={styles.studentInfo}>
+                  <Text style={styles.studentName}>{student.nome}</Text>
+                  <Text style={styles.studentEmail}>{student.email}</Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.deleteStudentButton}
+                  onPress={() => handleDeleteStudent(student._id, student.nome)}
+                >
+                  <Ionicons name="trash" size={20} color="#ef4444" />
+                </TouchableOpacity>
+              </View>
+            ))
+          )}
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
