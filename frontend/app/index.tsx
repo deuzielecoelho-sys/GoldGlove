@@ -64,16 +64,6 @@ export default function LoginScreen() {
           <Text style={styles.subtitle}>Ginásio de Boxe e Kickboxing</Text>
 
           <View style={styles.form}>
-            {!isLogin && (
-              <TextInput
-                style={styles.input}
-                placeholder="Nome"
-                placeholderTextColor="#888"
-                value={nome}
-                onChangeText={setNome}
-                autoCapitalize="words"
-              />
-            )}
             <TextInput
               style={styles.input}
               placeholder="Email"
@@ -94,37 +84,25 @@ export default function LoginScreen() {
 
             <TouchableOpacity
               style={styles.button}
-              onPress={handleAuth}
+              onPress={handleLogin}
               disabled={loading}
             >
               {loading ? (
                 <ActivityIndicator color="#000" />
               ) : (
-                <Text style={styles.buttonText}>
-                  {isLogin ? 'Entrar' : 'Registar'}
-                </Text>
+                <Text style={styles.buttonText}>Entrar</Text>
               )}
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => setIsLogin(!isLogin)}>
-              <Text style={styles.switchText}>
-                {isLogin
-                  ? 'Não tem conta? Registe-se'
-                  : 'Já tem conta? Entre'}
-              </Text>
+            <TouchableOpacity
+              style={styles.adminButton}
+              onPress={() => {
+                setEmail('admin@goldglove.com');
+                setPassword('admin123');
+              }}
+            >
+              <Text style={styles.adminButtonText}>🔑 Acesso Administrador</Text>
             </TouchableOpacity>
-
-            {isLogin && (
-              <TouchableOpacity
-                style={styles.adminButton}
-                onPress={() => {
-                  setEmail('admin@goldglove.com');
-                  setPassword('admin123');
-                }}
-              >
-                <Text style={styles.adminButtonText}>🔑 Acesso Administrador</Text>
-              </TouchableOpacity>
-            )}
           </View>
         </View>
       </ScrollView>
