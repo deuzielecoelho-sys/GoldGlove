@@ -264,17 +264,19 @@ frontend:
 
 metadata:
   created_by: "testing_agent"
-  version: "1.0"
-  test_sequence: 1
+  version: "2.0"
+  test_sequence: 2
   run_ui: false
 
 test_plan:
   current_focus:
-    - "All backend APIs tested and verified"
+    - "All new Gold Glove backend adjustments tested and verified"
+    - "Admin functionality fully tested"
+    - "Student registration and booking workflow verified"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
     - agent: "testing"
-      message: "Comprehensive backend testing completed successfully. All 8 core API endpoints tested and working correctly. Authentication system, booking system with proper spot management, and contact form all functioning as expected. Backend is ready for production use."
+      message: "Comprehensive testing of ALL new Gold Glove backend adjustments completed successfully. All 8 requested test scenarios passed: 1) Admin login (admin@goldglove.com), 2) Admin registers student (Pedro Aluno), 3) Student login after admin registration, 4) Student books class, 5) Admin views all bookings, 6) Admin deletes booking, 7) Settings endpoint verification. Complete admin-student workflow functioning perfectly. Backend ready for production use."
