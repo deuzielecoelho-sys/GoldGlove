@@ -341,8 +341,16 @@ export default function AdminTab() {
                   </Text>
                   {classBookings.map((booking) => (
                     <View key={booking._id} style={styles.bookingCard}>
-                      <Text style={styles.userName}>{booking.user_nome}</Text>
-                      <Text style={styles.userEmail}>{booking.user_email}</Text>
+                      <View style={styles.bookingInfo}>
+                        <Text style={styles.userName}>{booking.user_nome}</Text>
+                        <Text style={styles.userEmail}>{booking.user_email}</Text>
+                      </View>
+                      <TouchableOpacity
+                        style={styles.deleteBookingButton}
+                        onPress={() => handleDeleteBooking(booking._id, booking.user_nome)}
+                      >
+                        <Ionicons name="trash" size={20} color="#ef4444" />
+                      </TouchableOpacity>
                     </View>
                   ))}
                 </View>
