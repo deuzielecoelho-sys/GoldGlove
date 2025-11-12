@@ -8,9 +8,12 @@ import {
   RefreshControl,
   TouchableOpacity,
   Alert,
+  TextInput,
+  Modal,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import { Ionicons } from '@expo/vector-icons';
 
 const API_URL = Constants.expoConfig?.extra?.EXPO_BACKEND_URL || process.env.EXPO_PUBLIC_API_URL || '';
 
@@ -23,10 +26,30 @@ interface Booking {
   class_hora: string;
 }
 
+interface Class {
+  _id: string;
+  nome: string;
+  dia_semana: string;
+  hora: string;
+  limite: number;
+  tipo: string;
+}
+
 export default function AdminTab() {
+  const [activeTab, setActiveTab] = useState<'reservas' | 'aulas'>('reservas');
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [classes, setClasses] = useState<Class[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingClass, setEditingClass] = useState<Class | null>(null);
+  const [formData, setFormData] = useState({
+    nome: '',
+    dia_semana: 'Segunda',
+    hora: '',
+    limite: '',
+    tipo: '',
+  });
 
   useEffect(() => {
     loadBookings();
