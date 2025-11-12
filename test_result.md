@@ -102,75 +102,123 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Testar o backend do Gold Glove - sistema de reservas de aulas de boxe/kickboxing"
+user_problem_statement: "Testar TODOS os novos ajustes do Gold Glove backend - sistema completo de administração e reservas"
 
 backend:
-  - task: "User Registration API"
+  - task: "Admin Login API"
     implemented: true
     working: true
     file: "backend/server.py"
     stuck_count: 0
     priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ POST /api/auth/login working correctly for admin user (admin@goldglove.com). Admin role verified and token generated successfully."
+
+  - task: "Admin Register Student API"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ POST /api/admin/register-student working correctly. Admin successfully registered student 'Pedro Aluno' with email 'pedro@test.com'. Proper authorization check and user creation."
+
+  - task: "Student Login After Admin Registration"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ Student login working correctly after admin registration. Pedro Aluno can successfully login with credentials (pedro@test.com/senha123) and receive authentication token."
+
+  - task: "Student Booking System"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ POST /api/bookings working correctly. Student successfully booked Kickboxing class on Segunda at 11:00. Booking ID returned and class availability updated."
+
+  - task: "Admin View All Bookings"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ GET /api/admin/bookings working correctly. Admin can view all bookings including Pedro's booking with complete details (user_nome, class_nome, class_dia, class_hora)."
+
+  - task: "Admin Delete Booking"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ DELETE /api/admin/bookings/{booking_id} working correctly. Admin successfully deleted Pedro's booking. Proper authorization check and booking removal."
+
+  - task: "Settings Configuration API"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ GET /api/settings working correctly. Returns gym configurations including gym_name (Gold Glove), address, whatsapp, instagram, and other settings. Accessible without authentication."
+
+  - task: "User Registration API"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
     needs_retesting: false
     status_history:
         - working: true
           agent: "testing"
           comment: "✅ POST /api/auth/register working correctly. Successfully registered user 'João Silva' with email 'joao@test.com'. Token generated and returned properly."
 
-  - task: "User Login API"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "✅ POST /api/auth/login working correctly. Successfully authenticated user with correct credentials. Token generated and user data returned."
-
   - task: "List Classes API"
     implemented: true
     working: true
     file: "backend/server.py"
     stuck_count: 0
-    priority: "high"
+    priority: "medium"
     needs_retesting: false
     status_history:
         - working: true
           agent: "testing"
           comment: "✅ GET /api/classes working correctly. Returns 34 classes grouped by days (Segunda to Sábado). Each class includes nome, hora, limite, vagas_disponiveis, and reservado fields as expected."
 
-  - task: "Create Booking API"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "✅ POST /api/bookings working correctly. Successfully created booking for Kickboxing class. Returns booking ID and success message."
-
-  - task: "Booking Status Verification"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "✅ Booking status verification working correctly. After booking, class shows 'reservado: true' and available spots decreased from 20 to 19."
-
   - task: "List User Bookings API"
     implemented: true
     working: true
     file: "backend/server.py"
     stuck_count: 0
-    priority: "high"
+    priority: "medium"
     needs_retesting: false
     status_history:
         - working: true
@@ -182,7 +230,7 @@ backend:
     working: true
     file: "backend/server.py"
     stuck_count: 0
-    priority: "high"
+    priority: "medium"
     needs_retesting: false
     status_history:
         - working: true
@@ -194,7 +242,7 @@ backend:
     working: true
     file: "backend/server.py"
     stuck_count: 0
-    priority: "high"
+    priority: "medium"
     needs_retesting: false
     status_history:
         - working: true
