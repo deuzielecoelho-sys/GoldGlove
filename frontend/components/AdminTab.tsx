@@ -193,43 +193,35 @@ export default function AdminTab() {
     }
   };
 
-  const handleDeleteBooking = (bookingId: string, userName: string) => {
-    Alert.alert(
-      'Excluir Reserva',
-      `Tem certeza que deseja excluir a reserva de ${userName}?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
+  const handleDeleteBooking = async (bookingId: string, userName: string) => {
+    if (!confirm(`Tem certeza que deseja excluir a reserva de ${userName}?`)) {
+      return;
+    }
+
+    try {
+      const token = await AsyncStorage.getItem('token');
+      const response = await fetch(
+        `${API_URL}/api/admin/bookings/${bookingId}`,
         {
-          text: 'Excluir',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              const token = await AsyncStorage.getItem('token');
-              const response = await fetch(
-                `${API_URL}/api/admin/bookings/${bookingId}`,
-                {
-                  method: 'DELETE',
-                  headers: {
-                    Authorization: `Bearer ${token}`,
-                  },
-                }
-              );
-
-              if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.detail || 'Erro ao excluir reserva');
-              }
-
-              // Recarregar lista de reservas
-              await loadBookings();
-              Alert.alert('Sucesso', 'Reserva excluída!');
-            } catch (error: any) {
-              Alert.alert('Erro', error.message);
-            }
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
-        },
-      ]
-    );
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        alert('Erro: ' + (errorData.detail || 'Erro ao excluir reserva'));
+        return;
+      }
+
+      // Recarregar lista de reservas
+      await loadBookings();
+      alert('Reserva excluída com sucesso!');
+    } catch (error: any) {
+      alert('Erro: ' + error.message);
+    }
   };
 
   const handleDeleteClass = (classItem: Class) => {
