@@ -1,75 +1,331 @@
-from fastapi import FastAPI, APIRouter
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
+from fastapi import FastAPI, HTTPException, Depends, status
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, EmailStr
+from pymongo import MongoClient
+from bson import ObjectId
+from datetime import datetime, timedelta
+from passlib.context import CryptContext
+from jose import JWTError, jwt
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from typing import Optional, List
 import os
-import logging
-from pathlib import Path
-from pydantic import BaseModel, Field
-from typing import List
-import uuid
-from datetime import datetime
+from dotenv import load_dotenv
 
+load_dotenv()
 
-ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
-
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
-
-# Create the main app without a prefix
 app = FastAPI()
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
-
-
-# Define Models
-class StatusCheck(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
-
-# Include the router in the main app
-app.include_router(api_router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
     allow_origins=["*"],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+# MongoDB connection
+MONGO_URL = os.getenv("MONGO_URL", "mongodb://localhost:27017")
+client = MongoClient(MONGO_URL)
+db = client["gold_glove_db"]
 
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()
+# Collections
+users_collection = db["users"]
+classes_collection = db["classes"]
+bookings_collection = db["bookings"]
+contacts_collection = db["contacts"]
+
+# Security
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+SECRET_KEY = "gold-glove-secret-key-2025"
+ALGORITHM = "HS256"
+security = HTTPBearer()
+
+# Models
+class UserRegister(BaseModel):
+    nome: str
+    email: EmailStr
+    password: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class BookingCreate(BaseModel):
+    class_id: str
+
+class ContactForm(BaseModel):
+    nome: str
+    email: EmailStr
+    mensagem: str
+
+# Helper functions
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return pwd_context.verify(plain_password, hashed_password)
+
+def create_access_token(data: dict):
+    to_encode = data.copy()
+    expire = datetime.utcnow() + timedelta(days=30)
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Token inválido")
+        user = users_collection.find_one({"_id": ObjectId(user_id)})
+        if user is None:
+            raise HTTPException(status_code=401, detail="Utilizador não encontrado")
+        user["_id"] = str(user["_id"])
+        return user
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Token inválido")
+
+# Initialize classes on startup
+@app.on_event("startup")
+async def startup_event():
+    # Check if classes already exist
+    if classes_collection.count_documents({}) == 0:
+        classes_data = [
+            # Segunda-feira
+            {"nome": "Kickboxing", "dia_semana": "Segunda", "hora": "11:00", "limite": 20, "tipo": "Kickboxing"},
+            {"nome": "FC30", "dia_semana": "Segunda", "hora": "12:00", "limite": 9, "tipo": "FC30"},
+            {"nome": "Boxe", "dia_semana": "Segunda", "hora": "12:30", "limite": 20, "tipo": "Boxe"},
+            {"nome": "FC30", "dia_semana": "Segunda", "hora": "17:30", "limite": 9, "tipo": "FC30"},
+            {"nome": "Kickboxing", "dia_semana": "Segunda", "hora": "18:00", "limite": 20, "tipo": "Kickboxing"},
+            {"nome": "Boxe", "dia_semana": "Segunda", "hora": "19:00", "limite": 20, "tipo": "Boxe"},
+            {"nome": "Boxe", "dia_semana": "Segunda", "hora": "20:00", "limite": 20, "tipo": "Boxe"},
+            # Terça-feira
+            {"nome": "FC30", "dia_semana": "Terça", "hora": "10:30", "limite": 9, "tipo": "FC30"},
+            {"nome": "Boxe", "dia_semana": "Terça", "hora": "11:00", "limite": 20, "tipo": "Boxe"},
+            {"nome": "Boxe", "dia_semana": "Terça", "hora": "12:30", "limite": 20, "tipo": "Boxe"},
+            {"nome": "Boxe", "dia_semana": "Terça", "hora": "18:00", "limite": 20, "tipo": "Boxe"},
+            {"nome": "Kickboxing", "dia_semana": "Terça", "hora": "19:00", "limite": 20, "tipo": "Kickboxing"},
+            # Quarta-feira
+            {"nome": "FC30", "dia_semana": "Quarta", "hora": "10:30", "limite": 9, "tipo": "FC30"},
+            {"nome": "Kickboxing", "dia_semana": "Quarta", "hora": "11:00", "limite": 20, "tipo": "Kickboxing"},
+            {"nome": "FC30", "dia_semana": "Quarta", "hora": "12:00", "limite": 9, "tipo": "FC30"},
+            {"nome": "Boxe", "dia_semana": "Quarta", "hora": "12:30", "limite": 20, "tipo": "Boxe"},
+            {"nome": "FC30", "dia_semana": "Quarta", "hora": "17:30", "limite": 9, "tipo": "FC30"},
+            {"nome": "Kickboxing", "dia_semana": "Quarta", "hora": "18:00", "limite": 20, "tipo": "Kickboxing"},
+            {"nome": "Boxe", "dia_semana": "Quarta", "hora": "19:00", "limite": 20, "tipo": "Boxe"},
+            {"nome": "Boxe", "dia_semana": "Quarta", "hora": "20:00", "limite": 20, "tipo": "Boxe"},
+            # Quinta-feira
+            {"nome": "FC30", "dia_semana": "Quinta", "hora": "10:30", "limite": 9, "tipo": "FC30"},
+            {"nome": "Boxe", "dia_semana": "Quinta", "hora": "11:00", "limite": 20, "tipo": "Boxe"},
+            {"nome": "Kickboxing", "dia_semana": "Quinta", "hora": "12:30", "limite": 20, "tipo": "Kickboxing"},
+            {"nome": "Boxe", "dia_semana": "Quinta", "hora": "18:00", "limite": 20, "tipo": "Boxe"},
+            {"nome": "Kickboxing", "dia_semana": "Quinta", "hora": "19:00", "limite": 20, "tipo": "Kickboxing"},
+            # Sexta-feira
+            {"nome": "FC30", "dia_semana": "Sexta", "hora": "10:30", "limite": 9, "tipo": "FC30"},
+            {"nome": "Kickboxing", "dia_semana": "Sexta", "hora": "11:00", "limite": 20, "tipo": "Kickboxing"},
+            {"nome": "FC30", "dia_semana": "Sexta", "hora": "12:00", "limite": 9, "tipo": "FC30"},
+            {"nome": "Boxe", "dia_semana": "Sexta", "hora": "12:30", "limite": 20, "tipo": "Boxe"},
+            {"nome": "FC30", "dia_semana": "Sexta", "hora": "17:30", "limite": 9, "tipo": "FC30"},
+            {"nome": "Kickboxing", "dia_semana": "Sexta", "hora": "18:00", "limite": 20, "tipo": "Kickboxing"},
+            # Sábado
+            {"nome": "Boxe", "dia_semana": "Sábado", "hora": "11:00", "limite": 20, "tipo": "Boxe"},
+            {"nome": "Kickboxing", "dia_semana": "Sábado", "hora": "12:00", "limite": 20, "tipo": "Kickboxing"},
+            {"nome": "Sparring", "dia_semana": "Sábado", "hora": "13:00", "limite": 8, "tipo": "Sparring"},
+        ]
+        classes_collection.insert_many(classes_data)
+        print("✅ Classes inicializadas com sucesso!")
+
+# Routes
+@app.get("/api/health")
+async def health_check():
+    return {"status": "ok", "app": "Gold Glove"}
+
+@app.post("/api/auth/register")
+async def register(user: UserRegister):
+    # Check if user exists
+    if users_collection.find_one({"email": user.email}):
+        raise HTTPException(status_code=400, detail="Email já registado")
+    
+    # Create user
+    user_doc = {
+        "nome": user.nome,
+        "email": user.email,
+        "password": hash_password(user.password),
+        "role": "aluno",
+        "created_at": datetime.utcnow()
+    }
+    result = users_collection.insert_one(user_doc)
+    
+    # Create token
+    token = create_access_token({"sub": str(result.inserted_id)})
+    
+    return {
+        "token": token,
+        "user": {
+            "id": str(result.inserted_id),
+            "nome": user.nome,
+            "email": user.email,
+            "role": "aluno"
+        }
+    }
+
+@app.post("/api/auth/login")
+async def login(user: UserLogin):
+    # Find user
+    user_doc = users_collection.find_one({"email": user.email})
+    if not user_doc:
+        raise HTTPException(status_code=401, detail="Email ou password incorretos")
+    
+    # Verify password
+    if not verify_password(user.password, user_doc["password"]):
+        raise HTTPException(status_code=401, detail="Email ou password incorretos")
+    
+    # Create token
+    token = create_access_token({"sub": str(user_doc["_id"])})
+    
+    return {
+        "token": token,
+        "user": {
+            "id": str(user_doc["_id"]),
+            "nome": user_doc["nome"],
+            "email": user_doc["email"],
+            "role": user_doc.get("role", "aluno")
+        }
+    }
+
+@app.get("/api/classes")
+async def get_classes(current_user: dict = Depends(get_current_user)):
+    classes = list(classes_collection.find())
+    
+    # Calculate available spots for each class
+    for class_item in classes:
+        class_id = str(class_item["_id"])
+        booked_count = bookings_collection.count_documents({"class_id": class_id})
+        class_item["_id"] = class_id
+        class_item["vagas_disponiveis"] = class_item["limite"] - booked_count
+        class_item["reservado"] = bookings_collection.find_one({
+            "class_id": class_id,
+            "user_id": current_user["_id"]
+        }) is not None
+    
+    # Group by day
+    days_order = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"]
+    grouped = {day: [] for day in days_order}
+    
+    for class_item in classes:
+        day = class_item["dia_semana"]
+        if day in grouped:
+            grouped[day].append(class_item)
+    
+    # Sort classes by time within each day
+    for day in grouped:
+        grouped[day].sort(key=lambda x: x["hora"])
+    
+    return grouped
+
+@app.post("/api/bookings")
+async def create_booking(booking: BookingCreate, current_user: dict = Depends(get_current_user)):
+    # Check if class exists
+    class_doc = classes_collection.find_one({"_id": ObjectId(booking.class_id)})
+    if not class_doc:
+        raise HTTPException(status_code=404, detail="Aula não encontrada")
+    
+    # Check if already booked
+    existing_booking = bookings_collection.find_one({
+        "class_id": booking.class_id,
+        "user_id": current_user["_id"]
+    })
+    if existing_booking:
+        raise HTTPException(status_code=400, detail="Já tem uma reserva para esta aula")
+    
+    # Check available spots
+    booked_count = bookings_collection.count_documents({"class_id": booking.class_id})
+    if booked_count >= class_doc["limite"]:
+        raise HTTPException(status_code=400, detail="Aula cheia - sem vagas disponíveis")
+    
+    # Create booking
+    booking_doc = {
+        "user_id": current_user["_id"],
+        "class_id": booking.class_id,
+        "user_nome": current_user["nome"],
+        "user_email": current_user["email"],
+        "class_nome": class_doc["nome"],
+        "class_dia": class_doc["dia_semana"],
+        "class_hora": class_doc["hora"],
+        "created_at": datetime.utcnow()
+    }
+    result = bookings_collection.insert_one(booking_doc)
+    
+    return {
+        "id": str(result.inserted_id),
+        "message": "Reserva criada com sucesso!"
+    }
+
+@app.delete("/api/bookings/{class_id}")
+async def cancel_booking(class_id: str, current_user: dict = Depends(get_current_user)):
+    # Find and delete booking
+    result = bookings_collection.delete_one({
+        "class_id": class_id,
+        "user_id": current_user["_id"]
+    })
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Reserva não encontrada")
+    
+    return {"message": "Reserva cancelada com sucesso!"}
+
+@app.get("/api/bookings/my")
+async def get_my_bookings(current_user: dict = Depends(get_current_user)):
+    bookings = list(bookings_collection.find({"user_id": current_user["_id"]}))
+    
+    for booking in bookings:
+        booking["_id"] = str(booking["_id"])
+    
+    # Sort by day and time
+    days_order = {"Segunda": 1, "Terça": 2, "Quarta": 3, "Quinta": 4, "Sexta": 5, "Sábado": 6}
+    bookings.sort(key=lambda x: (days_order.get(x["class_dia"], 7), x["class_hora"]))
+    
+    return bookings
+
+@app.get("/api/admin/bookings")
+async def get_all_bookings(current_user: dict = Depends(get_current_user)):
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso negado - apenas administradores")
+    
+    bookings = list(bookings_collection.find())
+    
+    for booking in bookings:
+        booking["_id"] = str(booking["_id"])
+    
+    return bookings
+
+@app.post("/api/contact")
+async def submit_contact(contact: ContactForm):
+    contact_doc = {
+        "nome": contact.nome,
+        "email": contact.email,
+        "mensagem": contact.mensagem,
+        "created_at": datetime.utcnow()
+    }
+    result = contacts_collection.insert_one(contact_doc)
+    
+    return {
+        "message": "Mensagem enviada com sucesso! Entraremos em contacto em breve."
+    }
+
+@app.get("/api/admin/contacts")
+async def get_contacts(current_user: dict = Depends(get_current_user)):
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso negado - apenas administradores")
+    
+    contacts = list(contacts_collection.find().sort("created_at", -1))
+    
+    for contact in contacts:
+        contact["_id"] = str(contact["_id"])
+    
+    return contacts
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8001)
