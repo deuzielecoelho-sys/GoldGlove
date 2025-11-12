@@ -99,9 +99,7 @@ export default function ContactoTab() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Morada</Text>
           <Text style={styles.infoText}>
-            Rua do Ginásio, 123{"\n"}
-            1000-000 Lisboa{"\n"}
-            Portugal
+            {settings.address}
           </Text>
         </View>
 
