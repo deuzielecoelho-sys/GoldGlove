@@ -39,7 +39,7 @@ interface Class {
 }
 
 export default function AdminTab() {
-  const [activeTab, setActiveTab] = useState<'reservas' | 'aulas'>('reservas');
+  const [activeTab, setActiveTab] = useState<'reservas' | 'aulas' | 'config'>('reservas');
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [classes, setClasses] = useState<Class[]>([]);
   const [loading, setLoading] = useState(true);
