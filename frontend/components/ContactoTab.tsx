@@ -82,11 +82,12 @@ export default function ContactoTab() {
   };
 
   const openWhatsApp = () => {
-    Linking.openURL('https://wa.me/351912345678');
+    const whatsapp = settings.whatsapp.replace(/[^0-9+]/g, '');
+    Linking.openURL(`https://wa.me/${whatsapp}`);
   };
 
   const openInstagram = () => {
-    Linking.openURL('https://instagram.com/goldglove');
+    Linking.openURL(`https://instagram.com/${settings.instagram}`);
   };
 
   return (
