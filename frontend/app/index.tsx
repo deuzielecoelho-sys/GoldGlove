@@ -162,12 +162,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
-  switchText: {
-    color: '#FFD700',
-    textAlign: 'center',
-    marginTop: 24,
-    fontSize: 14,
-  },
   adminButton: {
     backgroundColor: 'transparent',
     borderWidth: 1,
@@ -175,7 +169,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 24,
   },
   adminButtonText: {
     color: '#FFD700',
