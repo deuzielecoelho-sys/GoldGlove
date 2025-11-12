@@ -15,11 +15,40 @@ import Constants from 'expo-constants';
 
 const API_URL = Constants.expoConfig?.extra?.EXPO_BACKEND_URL || process.env.EXPO_PUBLIC_API_URL || '';
 
+interface Settings {
+  gym_name: string;
+  address: string;
+  whatsapp: string;
+  instagram: string;
+}
+
 export default function ContactoTab() {
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [mensagem, setMensagem] = useState('');
   const [loading, setLoading] = useState(false);
+  const [settings, setSettings] = useState<Settings>({
+    gym_name: 'Gold Glove',
+    address: 'Rua do Ginásio, 123\n1000-000 Lisboa\nPortugal',
+    whatsapp: '+351912345678',
+    instagram: 'goldglove',
+  });
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+  const loadSettings = async () => {
+    try {
+      const response = await fetch(`${API_URL}/api/settings`);
+      if (response.ok) {
+        const data = await response.json();
+        setSettings(data);
+      }
+    } catch (error) {
+      console.log('Erro ao carregar configurações:', error);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!nome || !email || !mensagem) {
