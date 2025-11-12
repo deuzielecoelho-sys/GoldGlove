@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
 """
-Gold Glove Backend API Testing Script
-Tests all core functionality as requested in the review.
+Gold Glove Backend API Testing
+Tests all the new backend adjustments as requested
 """
 
 import requests
 import json
 import sys
-from typing import Dict, Any, Optional
+from datetime import datetime
 
-# Backend URL from frontend .env
+# Get backend URL from environment
 BACKEND_URL = "https://training-reserve-1.preview.emergentagent.com/api"
 
 class GoldGloveAPITester:
     def __init__(self):
-        self.token = None
-        self.user_data = None
-        self.test_results = []
+        self.base_url = BACKEND_URL
+        self.admin_token = None
+        self.student_token = None
+        self.student_id = None
+        self.booking_id = None
         self.first_class_id = None
         
     def log_test(self, test_name: str, success: bool, message: str, details: Any = None):
