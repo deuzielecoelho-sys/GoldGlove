@@ -359,4 +359,52 @@ const styles = StyleSheet.create({
     color: '#fff',
     lineHeight: 20,
   },
+  studentsSection: {
+    margin: 24,
+    marginTop: 32,
+  },
+  studentsSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 16,
+  },
+  studentsSectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFD700',
+  },
+  noStudentsText: {
+    fontSize: 14,
+    color: '#888',
+    textAlign: 'center',
+    marginTop: 16,
+  },
+  studentCard: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#FFD700',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  studentInfo: {
+    flex: 1,
+  },
+  studentName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  studentEmail: {
+    fontSize: 14,
+    color: '#888',
+  },
+  deleteStudentButton: {
+    padding: 8,
+  },
 });
