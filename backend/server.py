@@ -326,6 +326,87 @@ async def get_contacts(current_user: dict = Depends(get_current_user)):
     
     return contacts
 
+# Admin - Manage Classes
+class ClassCreate(BaseModel):
+    nome: str
+    dia_semana: str
+    hora: str
+    limite: int
+    tipo: str
+
+class ClassUpdate(BaseModel):
+    nome: Optional[str] = None
+    dia_semana: Optional[str] = None
+    hora: Optional[str] = None
+    limite: Optional[int] = None
+    tipo: Optional[str] = None
+
+@app.post("/api/admin/classes")
+async def create_class(class_data: ClassCreate, current_user: dict = Depends(get_current_user)):
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso negado - apenas administradores")
+    
+    class_doc = {
+        "nome": class_data.nome,
+        "dia_semana": class_data.dia_semana,
+        "hora": class_data.hora,
+        "limite": class_data.limite,
+        "tipo": class_data.tipo
+    }
+    result = classes_collection.insert_one(class_doc)
+    
+    return {
+        "id": str(result.inserted_id),
+        "message": "Aula criada com sucesso!"
+    }
+
+@app.put("/api/admin/classes/{class_id}")
+async def update_class(class_id: str, class_data: ClassUpdate, current_user: dict = Depends(get_current_user)):
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso negado - apenas administradores")
+    
+    # Build update dict
+    update_data = {}
+    if class_data.nome is not None:
+        update_data["nome"] = class_data.nome
+    if class_data.dia_semana is not None:
+        update_data["dia_semana"] = class_data.dia_semana
+    if class_data.hora is not None:
+        update_data["hora"] = class_data.hora
+    if class_data.limite is not None:
+        update_data["limite"] = class_data.limite
+    if class_data.tipo is not None:
+        update_data["tipo"] = class_data.tipo
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="Nenhum dado para atualizar")
+    
+    result = classes_collection.update_one(
+        {"_id": ObjectId(class_id)},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Aula não encontrada")
+    
+    return {"message": "Aula atualizada com sucesso!"}
+
+@app.delete("/api/admin/classes/{class_id}")
+async def delete_class(class_id: str, current_user: dict = Depends(get_current_user)):
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Acesso negado - apenas administradores")
+    
+    # Delete all bookings for this class first
+    bookings_collection.delete_many({"class_id": class_id})
+    
+    # Delete the class
+    result = classes_collection.delete_one({"_id": ObjectId(class_id)})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Aula não encontrada")
+    
+    return {"message": "Aula excluída com sucesso!"}
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8001)
