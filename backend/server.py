@@ -87,9 +87,23 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
     except JWTError:
         raise HTTPException(status_code=401, detail="Token inválido")
 
-# Initialize classes on startup
+# Initialize settings and classes on startup
 @app.on_event("startup")
 async def startup_event():
+    # Initialize default settings
+    if settings_collection.count_documents({}) == 0:
+        default_settings = {
+            "gym_name": "Gold Glove",
+            "address": "Rua do Ginásio, 123\n1000-000 Lisboa\nPortugal",
+            "whatsapp": "+351912345678",
+            "instagram": "goldglove",
+            "primary_color": "#FFD700",
+            "background_color": "#000000",
+            "description": "Ginásio de Boxe e Kickboxing"
+        }
+        settings_collection.insert_one(default_settings)
+        print("✅ Configurações inicializadas com sucesso!")
+    
     # Check if classes already exist
     if classes_collection.count_documents({}) == 0:
         classes_data = [
