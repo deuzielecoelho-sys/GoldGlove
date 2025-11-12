@@ -319,7 +319,9 @@ export default function AdminTab() {
           />
         }
       >
-        {activeTab === 'reservas' ? (
+        {activeTab === 'config' ? (
+          <ConfigTab />
+        ) : activeTab === 'reservas' ? (
           <View>
             <TouchableOpacity style={styles.exportButton} onPress={handleExport}>
               <Ionicons name="download-outline" size={20} color="#000" />
