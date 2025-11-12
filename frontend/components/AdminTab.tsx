@@ -309,43 +309,59 @@ export default function AdminTab() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>PAINEL ADMIN</Text>
-        <View style={styles.tabs}>
-          <TouchableOpacity
-            style={[styles.tab, activeTab === 'reservas' && styles.activeTabButton]}
-            onPress={() => setActiveTab('reservas')}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === 'reservas' && styles.activeTabText,
-              ]}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll}>
+          <View style={styles.tabs}>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'dashboard' && styles.activeTabButton]}
+              onPress={() => setActiveTab('dashboard')}
             >
-              Reservas
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, activeTab === 'aulas' && styles.activeTabButton]}
-            onPress={() => setActiveTab('aulas')}
-          >
-            <Text
-              style={[styles.tabText, activeTab === 'aulas' && styles.activeTabText]}
+              <Text style={[styles.tabText, activeTab === 'dashboard' && styles.activeTabText]}>
+                Dashboard
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'reservas' && styles.activeTabButton]}
+              onPress={() => setActiveTab('reservas')}
             >
-              Aulas
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, activeTab === 'config' && styles.activeTabButton]}
-            onPress={() => setActiveTab('config')}
-          >
-            <Text
-              style={[styles.tabText, activeTab === 'config' && styles.activeTabText]}
+              <Text style={[styles.tabText, activeTab === 'reservas' && styles.activeTabText]}>
+                Reservas
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'aulas' && styles.activeTabButton]}
+              onPress={() => setActiveTab('aulas')}
             >
-              Config
-            </Text>
-          </TouchableOpacity>
-        </View>
+              <Text style={[styles.tabText, activeTab === 'aulas' && styles.activeTabText]}>
+                Aulas
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'alunos' && styles.activeTabButton]}
+              onPress={() => setActiveTab('alunos')}
+            >
+              <Text style={[styles.tabText, activeTab === 'alunos' && styles.activeTabText]}>
+                Alunos
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'config' && styles.activeTabButton]}
+              onPress={() => setActiveTab('config')}
+            >
+              <Text style={[styles.tabText, activeTab === 'config' && styles.activeTabText]}>
+                Config
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
       </View>
 
+      {activeTab === 'dashboard' ? (
+        <DashboardTab />
+      ) : activeTab === 'alunos' ? (
+        <AlunosTab />
+      ) : activeTab === 'config' ? (
+        <ConfigTab />
+      ) : (
       <ScrollView
         style={styles.content}
         refreshControl={
@@ -356,9 +372,7 @@ export default function AdminTab() {
           />
         }
       >
-        {activeTab === 'config' ? (
-          <ConfigTab />
-        ) : activeTab === 'reservas' ? (
+        {activeTab === 'reservas' ? (
           <View>
             <TouchableOpacity style={styles.exportButton} onPress={handleExport}>
               <Ionicons name="download-outline" size={20} color="#000" />
