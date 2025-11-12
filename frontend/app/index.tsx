@@ -93,16 +93,6 @@ export default function LoginScreen() {
                 <Text style={styles.buttonText}>Entrar</Text>
               )}
             </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.adminButton}
-              onPress={() => {
-                setEmail('admin@goldglove.com');
-                setPassword('admin123');
-              }}
-            >
-              <Text style={styles.adminButtonText}>🔑 Acesso Administrador</Text>
-            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>
