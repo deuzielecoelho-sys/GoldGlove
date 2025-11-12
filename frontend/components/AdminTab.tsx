@@ -189,6 +189,41 @@ export default function AdminTab() {
     }
   };
 
+  const handleDeleteBooking = (bookingId: string, userName: string) => {
+    Alert.alert(
+      'Excluir Reserva',
+      `Tem certeza que deseja excluir a reserva de ${userName}?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const token = await AsyncStorage.getItem('token');
+              const response = await fetch(
+                `${API_URL}/api/admin/bookings/${bookingId}`,
+                {
+                  method: 'DELETE',
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                  },
+                }
+              );
+
+              if (!response.ok) throw new Error('Erro ao excluir reserva');
+
+              Alert.alert('Sucesso', 'Reserva excluída!');
+              loadBookings();
+            } catch (error: any) {
+              Alert.alert('Erro', error.message);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleDeleteClass = (classItem: Class) => {
     Alert.alert(
       'Excluir Aula',
