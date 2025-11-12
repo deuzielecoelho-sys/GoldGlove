@@ -638,6 +638,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     borderWidth: 1,
     borderColor: '#333',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  bookingInfo: {
+    flex: 1,
   },
   userName: {
     fontSize: 16,
@@ -648,6 +654,9 @@ const styles = StyleSheet.create({
   userEmail: {
     fontSize: 14,
     color: '#888',
+  },
+  deleteBookingButton: {
+    padding: 8,
   },
   daySection: {
     marginBottom: 24,
