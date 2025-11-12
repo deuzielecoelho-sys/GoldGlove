@@ -18,6 +18,8 @@ import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import ConfigTab from './ConfigTab';
+import AlunosTab from './AlunosTab';
+import DashboardTab from './DashboardTab';
 
 const API_URL = Constants.expoConfig?.extra?.EXPO_BACKEND_URL || process.env.EXPO_PUBLIC_API_URL || '';
 
