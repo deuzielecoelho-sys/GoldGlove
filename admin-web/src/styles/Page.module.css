@@ -1,0 +1,26 @@
+.container { display: flex; min-height: 100vh; background: #000; }
+.main { margin-left: 280px; flex: 1; padding: 32px; }
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; }
+.header h1 { font-size: 32px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.header p { color: #888; font-size: 14px; }
+.primaryBtn { background: #e4c977; color: #000; padding: 12px 24px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; }
+.primaryBtn:hover { background: #d4b967; }
+.tableCard { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; overflow: hidden; }
+.table { width: 100%; }
+.table th { background: #0a0a0a; padding: 16px; text-align: left; color: #e4c977; font-weight: 600; font-size: 14px; }
+.table td { padding: 16px; border-top: 1px solid #2a2a2a; color: #fff; }
+.table tbody tr:hover { background: #0a0a0a; }
+.userCell { display: flex; align-items: center; gap: 12px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #e4c977, #d4b967); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #000; }
+.badge { padding: 4px 12px; border-radius: 12px; background: rgba(34,197,94,0.1); color: #22c55e; font-size: 12px; font-weight: 600; }
+.deleteBtn { background: none; border: 1px solid #ef4444; color: #ef4444; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.deleteBtn:hover { background: rgba(239,68,68,0.1); }
+.modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modalContent { background: #1a1a1a; border: 1px solid #e4c977; border-radius: 12px; padding: 32px; width: 90%; max-width: 500px; }
+.modalContent h2 { color: #e4c977; margin-bottom: 24px; }
+.modalContent input, .modalContent select { width: 100%; padding: 12px; background: #0a0a0a; border: 1px solid #2a2a2a; border-radius: 8px; color: #fff; margin-bottom: 16px; }
+.modalContent input:focus, .modalContent select:focus { outline: none; border-color: #e4c977; }
+.modalActions { display: flex; gap: 12px; margin-top: 24px; }
+.modalActions button { flex: 1; padding: 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
+.modalActions button:first-child { background: #2a2a2a; color: #fff; }
+.modalActions button:first-child:hover { background: #3a3a3a; }
