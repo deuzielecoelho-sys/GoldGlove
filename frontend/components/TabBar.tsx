@@ -56,7 +56,7 @@ export default function TabBar({
           <Ionicons
             name={tab.icon as any}
             size={24}
-            color={activeTab === tab.id ? '#FFD700' : '#888'}
+            color={activeTab === tab.id ? '#e4c977' : '#888'}
           />
           <Text
             style={[
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#1a1a1a',
     borderTopWidth: 1,
-    borderTopColor: '#FFD700',
+    borderTopColor: '#e4c977',
     paddingBottom: 8,
     paddingTop: 8,
   },
@@ -93,6 +93,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   activeLabel: {
-    color: '#FFD700',
+    color: '#e4c977',
   },
 });

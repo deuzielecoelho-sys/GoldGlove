@@ -139,7 +139,7 @@ export default function AlunosTab() {
     >
       <ScrollView style={styles.content}>
         <View style={styles.header}>
-          <Ionicons name="person-add-outline" size={40} color="#FFD700" />
+          <Ionicons name="person-add-outline" size={40} color="#e4c977" />
           <Text style={styles.title}>Cadastrar Novo Aluno</Text>
           <Text style={styles.subtitle}>
             Crie credenciais de acesso para o aluno
@@ -175,7 +175,7 @@ export default function AlunosTab() {
                 style={styles.generateButton}
                 onPress={generatePassword}
               >
-                <Ionicons name="refresh" size={16} color="#FFD700" />
+                <Ionicons name="refresh" size={16} color="#e4c977" />
                 <Text style={styles.generateText}>Gerar</Text>
               </TouchableOpacity>
             </View>
@@ -206,7 +206,7 @@ export default function AlunosTab() {
         </View>
 
         <View style={styles.infoBox}>
-          <Ionicons name="information-circle-outline" size={24} color="#FFD700" />
+          <Ionicons name="information-circle-outline" size={24} color="#e4c977" />
           <View style={styles.infoTextContainer}>
             <Text style={styles.infoTitle}>Importante:</Text>
             <Text style={styles.infoText}>
@@ -219,14 +219,14 @@ export default function AlunosTab() {
 
         <View style={styles.studentsSection}>
           <View style={styles.studentsSectionHeader}>
-            <Ionicons name="people-outline" size={24} color="#FFD700" />
+            <Ionicons name="people-outline" size={24} color="#e4c977" />
             <Text style={styles.studentsSectionTitle}>
               Alunos Cadastrados ({students.length})
             </Text>
           </View>
 
           {loadingStudents ? (
-            <ActivityIndicator size="large" color="#FFD700" style={{ marginTop: 24 }} />
+            <ActivityIndicator size="large" color="#e4c977" style={{ marginTop: 24 }} />
           ) : students.length === 0 ? (
             <Text style={styles.noStudentsText}>Nenhum aluno cadastrado ainda</Text>
           ) : (
@@ -263,12 +263,12 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     borderBottomWidth: 2,
-    borderBottomColor: '#FFD700',
+    borderBottomColor: '#e4c977',
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginTop: 16,
     textAlign: 'center',
   },
@@ -283,14 +283,14 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 8,
     marginTop: 16,
   },
   input: {
     backgroundColor: '#1a1a1a',
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     color: '#fff',
@@ -312,15 +312,15 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
   },
   generateText: {
-    color: '#FFD700',
+    color: '#e4c977',
     fontSize: 12,
     fontWeight: '600',
   },
   createButton: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     flexDirection: 'row',
     gap: 12,
   },
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   infoTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 8,
   },
   infoText: {
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
   studentsSectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
   },
   noStudentsText: {
     fontSize: 14,
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

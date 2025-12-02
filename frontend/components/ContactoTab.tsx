@@ -177,12 +177,12 @@ const styles = StyleSheet.create({
   header: {
     padding: 24,
     borderBottomWidth: 2,
-    borderBottomColor: '#FFD700',
+    borderBottomColor: '#e4c977',
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     textAlign: 'center',
   },
   content: {
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 12,
   },
   infoText: {
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
   },
   socialText: {
     color: '#fff',
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#1a1a1a',
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     marginBottom: 16,
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     height: 120,
   },
   submitButton: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',

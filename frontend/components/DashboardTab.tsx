@@ -57,7 +57,7 @@ export default function DashboardTab() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#FFD700" />
+        <ActivityIndicator size="large" color="#e4c977" />
       </View>
     );
   }
@@ -101,31 +101,31 @@ export default function DashboardTab() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          tintColor="#FFD700"
+          tintColor="#e4c977"
         />
       }
     >
       <View style={styles.header}>
-        <Ionicons name="stats-chart" size={40} color="#FFD700" />
+        <Ionicons name="stats-chart" size={40} color="#e4c977" />
         <Text style={styles.title}>Dashboard</Text>
         <Text style={styles.subtitle}>Estatísticas de Reservas</Text>
       </View>
 
       <View style={styles.statsContainer}>
         <View style={styles.statCard}>
-          <Ionicons name="today-outline" size={32} color="#FFD700" />
+          <Ionicons name="today-outline" size={32} color="#e4c977" />
           <Text style={styles.statNumber}>{todayBookings}</Text>
           <Text style={styles.statLabel}>Hoje</Text>
         </View>
 
         <View style={styles.statCard}>
-          <Ionicons name="calendar-outline" size={32} color="#FFD700" />
+          <Ionicons name="calendar-outline" size={32} color="#e4c977" />
           <Text style={styles.statNumber}>{monthBookings}</Text>
           <Text style={styles.statLabel}>Este Mês</Text>
         </View>
 
         <View style={styles.statCard}>
-          <Ionicons name="trending-up-outline" size={32} color="#FFD700" />
+          <Ionicons name="trending-up-outline" size={32} color="#e4c977" />
           <Text style={styles.statNumber}>{totalBookings}</Text>
           <Text style={styles.statLabel}>Total</Text>
         </View>
@@ -152,7 +152,7 @@ export default function DashboardTab() {
       </View>
 
       <View style={styles.infoBox}>
-        <Ionicons name="information-circle-outline" size={20} color="#FFD700" />
+        <Ionicons name="information-circle-outline" size={20} color="#e4c977" />
         <Text style={styles.infoText}>
           Estatísticas atualizadas em tempo real
         </Text>
@@ -176,12 +176,12 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     borderBottomWidth: 2,
-    borderBottomColor: '#FFD700',
+    borderBottomColor: '#e4c977',
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginTop: 12,
   },
   subtitle: {
@@ -201,12 +201,12 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
   },
   statNumber: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginTop: 8,
   },
   statLabel: {
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 16,
   },
   dayRow: {
@@ -241,14 +241,14 @@ const styles = StyleSheet.create({
   },
   bar: {
     height: 24,
-    backgroundColor: '#FFD700',
+    backgroundColor: '#e4c977',
     borderRadius: 4,
     minWidth: 4,
   },
   barLabel: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginLeft: 8,
   },
   infoBox: {
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     flexDirection: 'row',
     gap: 8,
     alignItems: 'center',

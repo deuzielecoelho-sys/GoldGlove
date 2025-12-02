@@ -279,7 +279,7 @@ export default function AdminTab() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#FFD700" />
+        <ActivityIndicator size="large" color="#e4c977" />
       </View>
     );
   }
@@ -366,7 +366,7 @@ export default function AdminTab() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#FFD700"
+            tintColor="#e4c977"
           />
         }
       >
@@ -432,7 +432,7 @@ export default function AdminTab() {
                           style={styles.editButton}
                           onPress={() => handleEditClass(classItem)}
                         >
-                          <Ionicons name="pencil" size={20} color="#FFD700" />
+                          <Ionicons name="pencil" size={20} color="#e4c977" />
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={styles.deleteButton}
@@ -469,7 +469,7 @@ export default function AdminTab() {
                 {editingClass ? 'Editar Aula' : 'Nova Aula'}
               </Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={28} color="#FFD700" />
+                <Ionicons name="close" size={28} color="#e4c977" />
               </TouchableOpacity>
             </View>
 
@@ -493,7 +493,7 @@ export default function AdminTab() {
                     setFormData({ ...formData, dia_semana: value })
                   }
                   style={styles.picker}
-                  dropdownIconColor="#FFD700"
+                  dropdownIconColor="#e4c977"
                 >
                   <Picker.Item label="Segunda" value="Segunda" />
                   <Picker.Item label="Terça" value="Terça" />
@@ -557,12 +557,12 @@ const styles = StyleSheet.create({
   header: {
     padding: 24,
     borderBottomWidth: 2,
-    borderBottomColor: '#FFD700',
+    borderBottomColor: '#e4c977',
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     textAlign: 'center',
     marginBottom: 16,
   },
@@ -580,14 +580,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     alignItems: 'center',
   },
   activeTabButton: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#e4c977',
   },
   tabText: {
-    color: '#FFD700',
+    color: '#e4c977',
     fontSize: 14,
     fontWeight: 'bold',
   },
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   exportButton: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   addButton: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
@@ -642,7 +642,7 @@ const styles = StyleSheet.create({
   classTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 4,
   },
   classCount: {
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
   dayTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 12,
   },
   classManageCard: {
@@ -692,7 +692,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -703,7 +703,7 @@ const styles = StyleSheet.create({
   classManageName: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 4,
   },
   classManageDetails: {
@@ -736,7 +736,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderWidth: 2,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     padding: 24,
     maxHeight: '80%',
   },
@@ -749,18 +749,18 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
   },
   label: {
     fontSize: 16,
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 8,
     marginTop: 12,
   },
   input: {
     backgroundColor: '#1a1a1a',
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     color: '#fff',
@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
   pickerContainer: {
     backgroundColor: '#1a1a1a',
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     borderRadius: 8,
     overflow: 'hidden',
   },
@@ -777,7 +777,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   saveButton: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',

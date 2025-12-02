@@ -116,13 +116,13 @@ const styles = StyleSheet.create({
   logo: {
     fontSize: 42,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 8,
     letterSpacing: 2,
   },
   subtitle: {
     fontSize: 14,
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 48,
     textAlign: 'center',
   },
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#1a1a1a',
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     marginBottom: 16,
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   button: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
@@ -155,14 +155,14 @@ const styles = StyleSheet.create({
   adminButton: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     borderRadius: 8,
     padding: 12,
     alignItems: 'center',
     marginTop: 24,
   },
   adminButtonText: {
-    color: '#FFD700',
+    color: '#e4c977',
     fontSize: 14,
     fontWeight: '600',
   },

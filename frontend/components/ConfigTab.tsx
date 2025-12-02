@@ -32,7 +32,7 @@ export default function ConfigTab() {
     address: '',
     whatsapp: '',
     instagram: '',
-    primary_color: '#FFD700',
+    primary_color: '#e4c977',
     background_color: '#000000',
     description: '',
   });
@@ -94,7 +94,7 @@ export default function ConfigTab() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#FFD700" />
+        <ActivityIndicator size="large" color="#e4c977" />
       </View>
     );
   }
@@ -106,13 +106,13 @@ export default function ConfigTab() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          tintColor="#FFD700"
+          tintColor="#e4c977"
         />
       }
     >
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Ionicons name="business-outline" size={24} color="#FFD700" />
+          <Ionicons name="business-outline" size={24} color="#e4c977" />
           <Text style={styles.sectionTitle}>Informações do Ginásio</Text>
         </View>
 
@@ -141,7 +141,7 @@ export default function ConfigTab() {
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Ionicons name="location-outline" size={24} color="#FFD700" />
+          <Ionicons name="location-outline" size={24} color="#e4c977" />
           <Text style={styles.sectionTitle}>Contacto</Text>
         </View>
 
@@ -186,7 +186,7 @@ export default function ConfigTab() {
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Ionicons name="color-palette-outline" size={24} color="#FFD700" />
+          <Ionicons name="color-palette-outline" size={24} color="#e4c977" />
           <Text style={styles.sectionTitle}>Aparência</Text>
         </View>
 
@@ -194,7 +194,7 @@ export default function ConfigTab() {
         <View style={styles.colorInputContainer}>
           <TextInput
             style={[styles.input, styles.colorInput]}
-            placeholder="#FFD700"
+            placeholder="#e4c977"
             placeholderTextColor="#888"
             value={settings.primary_color}
             onChangeText={(text) =>
@@ -205,12 +205,12 @@ export default function ConfigTab() {
           <View
             style={[
               styles.colorPreview,
-              { backgroundColor: settings.primary_color || '#FFD700' },
+              { backgroundColor: settings.primary_color || '#e4c977' },
             ]}
           />
         </View>
         <Text style={styles.hint}>
-          Ex: #FFD700 (dourado), #FF0000 (vermelho), #00FF00 (verde)
+          Ex: #e4c977 (dourado), #FF0000 (vermelho), #00FF00 (verde)
         </Text>
 
         <Text style={styles.label}>Cor de Fundo (Hexadecimal)</Text>
@@ -253,7 +253,7 @@ export default function ConfigTab() {
       </TouchableOpacity>
 
       <View style={styles.warningBox}>
-        <Ionicons name="information-circle-outline" size={20} color="#FFD700" />
+        <Ionicons name="information-circle-outline" size={20} color="#e4c977" />
         <Text style={styles.warningText}>
           Após salvar as configurações, feche e abra o app novamente para ver
           todas as alterações aplicadas.
@@ -287,18 +287,18 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
   },
   label: {
     fontSize: 14,
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 8,
     marginTop: 8,
   },
   input: {
     backgroundColor: '#1a1a1a',
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     color: '#fff',
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
   },
   hint: {
     fontSize: 12,
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   saveButton: {
-    backgroundColor: '#FFD700',
+    backgroundColor: '#e4c977',
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     flexDirection: 'row',
     gap: 12,
     alignItems: 'flex-start',
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   warningText: {
     flex: 1,
     fontSize: 14,
-    color: '#FFD700',
+    color: '#e4c977',
     lineHeight: 20,
   },
 });

@@ -95,7 +95,7 @@ export default function ReservasTab() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#FFD700" />
+        <ActivityIndicator size="large" color="#e4c977" />
       </View>
     );
   }
@@ -107,7 +107,7 @@ export default function ReservasTab() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={onRefresh}
-          tintColor="#FFD700"
+          tintColor="#e4c977"
         />
       }
     >
@@ -164,12 +164,12 @@ const styles = StyleSheet.create({
   header: {
     padding: 24,
     borderBottomWidth: 2,
-    borderBottomColor: '#FFD700',
+    borderBottomColor: '#e4c977',
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     textAlign: 'center',
   },
   content: {
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#FFD700',
+    borderColor: '#e4c977',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   className: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#FFD700',
+    color: '#e4c977',
     marginBottom: 4,
   },
   classDetails: {
